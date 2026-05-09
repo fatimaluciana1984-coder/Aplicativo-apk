@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nicollas Studios • Multi-Calculadora Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #0a0f1e, #03050a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* Container principal com efeito glassmorphism + sombras */
+        .calc-card {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(25, 30, 40, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 1.8rem 2rem 2.2rem;
+            box-shadow: 0 30px 45px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* cabeçalho com brilho e logo */
+        .brand {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+
+        .brand h2 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, #c0b7ff, #ffafcc);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            display: inline-block;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: #a9b7d4;
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+            opacity: 0.8;
+        }
+
+        .badge {
+            background: rgba(255, 75, 75, 0.2);
+            display: inline-block;
+            padding: 0.2rem 0.9rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #ffb3b3;
+            backdrop-filter: blur(4px);
+            margin-top: 8px;
+        }
+
+        /* rótulos elegantes */
+        .input-group {
+            margin-bottom: 1.3rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #bbbdd9;
+            margin-bottom: 6px;
+            margin-left: 5px;
+        }
+
+        /* campos personalizados */
+        .custom-select, .custom-input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: rgba(10, 14, 23, 0.7);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #f0f3fa;
+            outline: none;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        .custom-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23ffafcc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1rem;
+        }
+
+        .custom-input:focus, .custom-select:focus {
+            border-color: #ff7b7b;
+            box-shadow: 0 0 0 3px rgba(255, 75, 75, 0.3);
+            background: rgba(18, 22, 35, 0.9);
+        }
+
+        /* dupla de inputs em linha (opcional) */
+        .double-input {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .double-input .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .separator-icon {
+            color: #ffafcc;
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-top: 8px;
+        }
+
+        /* botão sexy com hover */
+        .btn-calc {
+            width: 100%;
+            background: linear-gradient(95deg, #ff4b4b, #e63434);
+            border: none;
+            border-radius: 3rem;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.8rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 18px -8px rgba(230, 52, 52, 0.4);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-calc:hover {
+            background: linear-gradient(95deg, #ff6363, #ff2a2a);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 25px -10px rgba(255, 50, 50, 0.5);
+        }
+
+        .btn-calc:active {
+            transform: translateY(1px);
+        }
+
+        /* resultado premium */
+        .result-area {
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 2rem;
+            padding: 1rem 1.2rem;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            margin-top: 8px;
+            border: 1px solid rgba(255, 110, 110, 0.3);
+            transition: 0.1s;
+        }
+
+        .result-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #cdd1f0;
+            margin-bottom: 6px;
+        }
+
+        #resultado {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e0ffc0, #b9ffb0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+        .info-hint {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 1rem;
+            color: #7f8aa7;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* responsivo */
+        @media (max-width: 460px) {
+            .calc-card {
+                padding: 1.4rem;
+            }
+            .double-input {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+            .separator-icon {
+                display: none;
+            }
+            #resultado {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calc-card">
+        <div class="brand">
+            <h2>✦ NIC OLLAS ✦</h2>
+            <p>multi‑calculadora inteligente</p>
+            <div class="badge">➕  📐  🧠</div>
+        </div>
+
+        <!-- Tipo de cálculo com emoji visual -->
+        <div class="input-group">
+            <label>📌 FUNÇÃO</label>
+            <select id="tipoCalculo" class="custom-select">
+                <option value="basica">🧮 Matemática Básica (+, −, ×, ÷)</option>
+                <option value="area">🟩 Área do Quadrado (L²)</option>
+                <option value="imc">⚖️ IMC (Índice de Massa Corp.)</option>
+            </select>
+        </div>
+
+        <!-- inputs dinâmicos (dois valores, mas com contexto inteligente) -->
+        <div class="double-input">
+            <div class="input-group">
+                <label id="labelVal1">🔢 VALOR 1</label>
+                <input type="number" id="val1" class="custom-input" placeholder="ex: 12" step="any" autocomplete="off">
+            </div>
+            <div class="separator-icon">⚡</div>
+            <div class="input-group">
+                <label id="labelVal2">🔢 VALOR 2</label>
+                <input type="number" id="val2" class="custom-input" placeholder="ex: 4" step="any" autocomplete="off">
+            </div>
+        </div>
+
+        <!-- Botão principal com ícone -->
+        <button class="btn-calc" onclick="calcular()">
+            <span>✨</span> CALCULAR AGORA <span>➡️</span>
+        </button>
+
+        <!-- área lindona do resultado -->
+        <div class="result-area">
+            <div class="result-label">⚡ RESULTADO ⚡</div>
+            <div id="resultado">— · —</div>
+        </div>
+        <div class="info-hint">
+            <span>🔁 suporte decimal</span>
+            <span>📐 IMC = kg / (m²)</span>
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const tipoSelect = document.getElementById('tipoCalculo');
+        const val1Input = document.getElementById('val1');
+        const val2Input = document.getElementById('val2');
+        const labelVal1 = document.getElementById('labelVal1');
+        const labelVal2 = document.getElementById('labelVal2');
+        const resultadoDiv = document.getElementById('resultado');
+
+        // Atualizar labels e placeholders conforme o tipo de cálculo, melhor UX
+        function atualizarLabelsPorTipo() {
+            const tipo = tipoSelect.value;
+            if (tipo === "basica") {
+                labelVal1.innerHTML = "🔢 PRIMEIRO NÚMERO";
+                labelVal2.innerHTML = "🔢 SEGUNDO NÚMERO";
+                val1Input.placeholder = "ex: 25";
+                val2Input.placeholder = "ex: 7";
+            } 
+            else if (tipo === "area") {
+                labelVal1.innerHTML = "📏 LADO DO QUADRADO (L)";
+                labelVal2.innerHTML = "🔹 (ignorado)";
+                val1Input.placeholder = "comprimento do lado (m)";
+                val2Input.placeholder = "não utilizado";
+                // tornar o segundo input não obrigatório visualmente apenas por clareza
+                val2Input.value = "";
+            }
+            else if (tipo === "imc") {
+                labelVal1.innerHTML = "⚖️ PESO (kg)";
+                labelVal2.innerHTML = "📏 ALTURA (metros)";
+                val1Input.placeholder = "ex: 75.5 kg";
+                val2Input.placeholder = "ex: 1.75 m";
+            }
+        }
+
+        // Função principal com validação, mensagens elegantes e tratamento especial
+        function calcular() {
+            const tipo = tipoSelect.value;
+            let rawVal1 = val1Input.value.trim();
+            let rawVal2 = val2Input.value.trim();
+
+            // Para IMC e Básica precisamos dos dois campos, mas para área só utilizamos val1
+            if (tipo === "area") {
+                // Se o campo lado estiver vazio ou inválido
+                if (rawVal1 === "") {
+                    mostrarResultadoPersonalizado("⚠️ Informe o lado do quadrado", "#ffb3b3");
+                    return;
+                }
+                const lado = parseFloat(rawVal1);
+                if (isNaN(lado) || lado <= 0) {
+                    mostrarResultadoPersonalizado("❌ Lado inválido (use número positivo)", "#ffaa99");
+                    return;
+                }
+                const area = lado * lado;
+                let unidade = "m²";
+                // formatação com decimais elegante se for decimal longo
+                let areaFormatada = Number.isInteger(area) ? area : area.toFixed(4);
+                mostrarResultadoPersonalizado(`${areaFormatada} ${unidade}`, "#caffb0");
+                return;
+            }
+
+            if (tipo === "basica") {
+                if (rawVal1 === "" || rawVal2 === "") {
+                    mostrarResultadoPersonalizado("❗ Preencha os dois números", "#ffb3b3");
+                    return;
+                }
+                const n1 = parseFloat(rawVal1);
+                const n2 = parseFloat(rawVal2);
+                if (isNaN(n1) || isNaN(n2)) {
+                    mostrarResultadoPersonalizado("❌ Insira números válidos", "#ffaa99");
+                    return;
+                }
+                // cálculo das quatro operações de forma clara e estilosa
+                const soma = n1 + n2;
+                const subtracao = n1 - n2;
+                const multiplicacao = n1 * n2;
+                let divisaoStr = "";
+                if (n2 === 0) {
+                    divisaoStr = "❌ divisão por zero";
+                } else {
+                    const divisao = n1 / n2;
+                    divisaoStr = Number.isInteger(divisao) ? divisao : divisao.toFixed(5);
+                }
+                // formatação bonita, mostrando as 4 operações principais
+                const resultadoFinal = `➕ ${formatarNumero(soma)}   |   ➖ ${formatarNumero(subtracao)}   |   ✖️ ${formatarNumero(multiplicacao)}   |   ➗ ${divisaoStr}`;
+                mostrarResultadoPersonalizado(resultadoFinal, "#e2ffb0");
+                return;
+            }
+
+            if (tipo === "imc") {
+                if (rawVal1 === "" || rawVal2 === "") {
+                    mostrarResultadoPersonalizado("📌 Preencha peso e altura corretamente", "#ffb3b3");
+                    return;
+                }
+                const peso = parseFloat(rawVal1);
+                const altura = parseFloat(rawVal2);
+                if (isNaN(peso) || isNaN(altura) || peso <= 0 || altura <= 0) {
+                    mostrarResultadoPersonalizado("⚠️ Valores inválidos: peso e altura devem ser positivos", "#ffaa99");
+                    return;
+                }
+                if (altura > 2.8) {
+                    // apenas um aviso mas não impede cálculo (talvez digitou centímetros?)
+                    // Mostramos mas ainda calcula
+                }
+                const imc = peso / (altura * altura);
+                let classificacao = "";
+                if (imc < 18.5) classificacao = "🔵 Abaixo do peso";
+                else if (imc < 25) classificacao = "🟢 Peso normal";
+                else if (imc < 30) classificacao = "🟠 Sobrepeso";
+                else if (imc < 35) classificacao = "🔴 Obesidade grau I";
+                else if (imc < 40) classificacao = "⚫ Obesidade grau II";
+                else classificacao = "❗ Obesidade grau III (mórbida)";
+                
+                const imcFormatado = imc.toFixed(2);
+                const textoResultado = `${imcFormatado}  •  ${classificacao}`;
+                mostrarResultadoPersonalizado(textoResultado, "#ffefb0");
+                return;
+            }
+        }
+
+        // função auxiliar para exibir resultados com animação sutil e estilo dinâmico
+        function mostrarResultadoPersonalizado(texto, corDestaque = "#b9ffb0") {
+            const resultadoEl = document.getElementById('resultado');
+            resultadoEl.style.transition = "0.15s";
+            resultadoEl.style.transform = "scale(1.02)";
+            resultadoEl.style.color = corDestaque; // fallback text color gradiente nós usamos bg text? Melhor usar gradiente fixo porém queremos manter legibilidade
+            // para manter o gradiente bonito, aplicamos um estilo inline gradiente apenas se não for erro?
+            if (texto.includes("⚠️") || texto.includes("❌") || texto.includes("❗")) {
+                // se for erro/mensagem de aviso, deixa cor sólida bonita e sem gradiente
+                resultadoEl.style.background = "none";
+                resultadoEl.style.webkitBackgroundClip = "unset";
+                resultadoEl.style.color = "#ffbc8c";
+                resultadoEl.style.fontSize = "1.3rem";
+            } else {
+                // gradiente neon premium
+                resultadoEl.style.background = "linear-gradient(135deg, #eaffc4, #bcffa5, #d5ffa0)";
+                resultadoEl.style.webkitBackgroundClip = "text";
+                resultadoEl.style.backgroundClip = "text";
+                resultadoEl.style.color = "transparent";
+                resultadoEl.style.fontSize = "1.8rem";
+            }
+            resultadoEl.innerText = texto;
+            setTimeout(() => {
+                resultadoEl.style.transform = "scale(1)";
+            }, 100);
+        }
+
+        // formata números bonitos
+        function formatarNumero(num) {
+            if (Number.isNaN(num)) return "?";
+            if (Number.isInteger(num)) return num;
+            return num.toFixed(6).replace(/\.?0+$/, ''); // remove trailing zeros
+        }
+
+        // reset caso o segundo campo fique inativo para área, deixamos mais inteligente
+        function adaptarInputsPorTipo() {
+            const tipo = tipoSelect.value;
+            if (tipo === "area") {
+                val2Input.disabled = false; // mas visualmente suave, porém placeholder indica ignorado
+                val2Input.style.opacity = "0.7";
+                // não obrigar val2, mas se o usuário digitar algo não prejudica
+                // não limpamos pra não irritar, apenas placeholder amigável.
+            } else {
+                val2Input.style.opacity = "1";
+                val2Input.disabled = false;
+            }
+            atualizarLabelsPorTipo();
+            // Se o usuário deixou o segundo input em area, melhor sugerir que não é necessário.
+            if (tipo === "area" && val2Input.value === "") {
+                // sem ação extra.
+            }
+        }
+
+        // evento pra mudar os labels quando o tipo mudar
+        tipoSelect.addEventListener('change', () => {
+            adaptarInputsPorTipo();
+            // opcional: limpar resultados antigos pra ficar clean
+            const resultadoEl = document.getElementById('resultado');
+            resultadoEl.innerText = "— · —";
+            resultadoEl.style.background = "none";
+            resultadoEl.style.color = "#aaa";
+            resultadoEl.style.fontSize = "1.8rem";
+        });
+
+        // também ao carregar a página aplicamos adaptação inicial e colocar um placeholder bacana
+        window.addEventListener('DOMContentLoaded', () => {
+            adaptarInputsPorTipo();
+            // pré definir valores de exemplo para demonstrar funcionalidade (melhoria de UX)
+            val1Input.value = "";
+            val2Input.value = "";
+            resultadoDiv.innerText = "— · —";
+            // adicionar pequeno efeito de foco interativo
+        });
+
+        // Melhoria extra: permitir apertar ENTER para calcular (boa prática)
+        const inputs = [val1Input, val2Input];
+        inputs.forEach(input => {
+            input.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    calcular();
+                }
+            });
+        });
+
+        // atualização visual para IMC: foco amigável
+        function ajustarTooltipIMC() {
+            // nada demais, só melhor semântica
+        }
+        ajustarTooltipIMC();
+
+        // pequeno helper para atualizar dicas visuais do segundo input quando IMC ou basica
+        val2Input.addEventListener('focus', () => {
+            const tipo = tipoSelect.value;
+            if(tipo === 'area') {
+                val2Input.placeholder = "🚫 Ignorado (área usa só lado)";
+            } else if (tipo === "imc") {
+                val2Input.placeholder = "ex: 1.75 m";
+            } else {
+                val2Input.placeholder = "ex: 7";
+            }
+        });
+        val1Input.addEventListener('focus', () => {
+            const tipo = tipoSelect.value;
+            if(tipo === 'imc') val1Input.placeholder = "ex: 70 kg";
+            else if(tipo === 'area') val1Input.placeholder = "lado em metros";
+            else val1Input.placeholder = "ex: 25";
+        });
+    </script>
+</body>
+</html>
